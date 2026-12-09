@@ -1,0 +1,50 @@
+// Service Worker Caprina: aplikasi tetap terbuka tanpa sinyal.
+// - Halaman (kerangka CI4, tanpa data pengguna) dan aset: jaringan dulu (maks 4 detik), lalu cache.
+//   Aset sengaja tidak stale-while-revalidate: halaman baru + JS lama dari cache bisa tidak cocok setelah rilis.
+// - /api/: tidak pernah di-cache di sini; data offline ada di IndexedDB (sync.js).
+// Naikkan VERSION setiap rilis agar cache lama dibuang.
+const VERSION = 'caprina-v5';
+
+const PAGES = ['login', 'dashboard', 'livestock', 'livestock/detail', 'livestock/register', 'feeding', 'report', 'account', 'sync-queue'];
+const ASSETS = [
+  'manifest.webmanifest', 'favicon.ico',
+  'assets/css/tokens.css', 'assets/css/layout.css', 'assets/css/components.css',
+  'assets/images/icons.svg', 'assets/images/icons/icon-192.png', 'assets/images/icons/apple-touch-icon.png',
+  ...['shell', 'ui', 'api', 'auth', 'config', 'format', 'db', 'sync', 'mock-api', 'scanner', 'photo', 'animal-forms'].map((f) => `assets/js/core/${f}.js`),
+  'assets/js/mock/data.js',
+];
+
+const url = (path) => new URL(path, self.registration.scope).href;
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll([...PAGES, ...ASSETS].map(url))).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys()
+    .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  const u = new URL(req.url);
+  if (req.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/api/')) return;
+  e.respondWith(networkFirst(req, u, req.mode === 'navigate'));
+});
+
+async function networkFirst(req, u, isPage) {
+  const key = u.origin + u.pathname; // abaikan query: satu kerangka per halaman, satu salinan per aset
+  const cache = await caches.open(VERSION);
+  try {
+    const res = await Promise.race([fetch(req), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000))]);
+    if (res.ok && !res.redirected) cache.put(key, res.clone());
+    return res;
+  } catch {
+    const hit = await cache.match(key);
+    if (hit) return hit;
+    if (isPage) return (await cache.match(url('dashboard'))) ||
+      new Response('Tanpa sinyal dan halaman belum tersimpan di HP.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    return Response.error();
+  }
+}

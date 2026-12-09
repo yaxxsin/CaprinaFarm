@@ -1,0 +1,40 @@
+/* Kerangka: sidebar, topbar, konten — diambil dari mockup */
+.app{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:16px 17px 18px;z-index:30;transition:transform .25s ease}
+.brand{display:flex;align-items:center;gap:14px;padding:0 10px 26px;min-height:58px}
+.brand-mark{width:45px;height:45px;border-radius:15px;background:var(--green-800);display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.brand-mark svg{width:28px;height:28px;color:#a6d5bc}
+.brand-name{font-size:21px;font-weight:760;letter-spacing:-.65px;color:var(--green-900);line-height:1.1}
+.brand-sub{font-size:13px;color:var(--muted);margin-top:3px}
+.nav{overflow-y:auto;flex:1;padding:0 0 12px;scrollbar-width:thin}
+.nav-group{margin:0 0 17px}
+.nav-label{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#9aa59e;font-weight:750;padding:0 13px 8px}
+.nav-link{width:100%;height:49px;border:0;background:transparent;color:#41564d;border-radius:16px;display:flex;align-items:center;gap:14px;padding:0 15px;margin:2px 0;text-align:left;font-size:15px;font-weight:590;transition:.18s}
+.nav-link svg{width:20px;height:20px;stroke-width:1.8;flex:none}
+.nav-link:hover{background:#f3f6f1;color:var(--green-800)}
+.nav-link.active{background:var(--surface-green);color:var(--green-800);font-weight:720}
+.nav-link .nav-count{margin-left:auto;font-size:11px;color:var(--warning);background:var(--warning-bg);padding:3px 7px;border-radius:20px}
+.sidebar-bottom{padding-top:12px;border-top:1px solid var(--border)}
+.user-card{display:flex;align-items:center;gap:11px;padding:11px 12px;background:var(--surface-soft);border:1px solid var(--border);border-radius:17px;margin-top:12px}
+.avatar{width:42px;height:42px;display:grid;place-items:center;background:var(--green-800);color:#fff;font-size:13px;font-weight:750;border-radius:13px;flex:none}
+.user-name{font-weight:700;font-size:13px}.user-role{font-size:12px;color:var(--muted);margin-top:1px}
+.main{margin-left:var(--sidebar);min-height:100vh}
+.topbar{height:var(--topbar);position:sticky;top:0;z-index:20;background:rgba(245,246,239,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 30px;gap:20px}
+.top-left{display:flex;align-items:center;gap:15px;min-width:220px}
+.page-title{font-size:29px;font-weight:760;letter-spacing:-1.15px;color:var(--green-900);margin:0}
+.top-actions{display:flex;align-items:center;gap:12px;margin-left:auto}
+.searchbox{height:48px;width:314px;background:#fff;border:1px solid #dce2dc;border-radius:16px;display:flex;align-items:center;gap:10px;padding:0 15px;color:var(--muted)}
+.searchbox svg{width:20px;height:20px;flex:none}.searchbox input{border:0;outline:0;background:transparent;width:100%;min-width:0;color:var(--text);font-size:14px}
+.select-wrap{position:relative}
+.farm-select{height:48px;min-width:280px;max-width:380px;padding:0 40px 0 17px;border:1px solid #dce2dc;border-radius:16px;background:#fff;color:var(--text);font-weight:650;outline:none;appearance:none}
+.select-wrap:after{content:'⌄';position:absolute;right:16px;top:10px;font-size:20px;color:#53675d;pointer-events:none}
+.icon-btn{width:48px;height:48px;border:1px solid #dce2dc;background:#fff;border-radius:16px;display:grid;place-items:center;color:var(--green-900);position:relative}
+.icon-btn svg{width:21px;height:21px}.dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#d95c46;right:10px;top:9px;border:1px solid white}
+.mobile-menu{display:none;width:42px;height:42px;border:1px solid var(--border);background:#fff;border-radius:13px;place-items:center;color:var(--green-800)}
+.content{padding:29px 30px 42px;max-width:1800px;margin:0 auto}
+.page-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:0 0 21px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--green-600);margin-bottom:5px}
+.heading{font-size:24px;font-weight:740;letter-spacing:-.6px;margin:0;color:var(--green-900)}
+.subheading{font-size:13px;color:var(--muted);margin-top:5px}
+.page-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.mobile-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:25}

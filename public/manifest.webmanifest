@@ -1,0 +1,17 @@
+{
+  "name": "Caprina — Smart Goat Farming",
+  "short_name": "Caprina",
+  "description": "Pemantauan bobot, kesehatan, vaksin, dan pakan kambing per ekor.",
+  "lang": "id",
+  "start_url": "./dashboard",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f6ef",
+  "theme_color": "#f5f6ef",
+  "icons": [
+    { "src": "assets/images/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/images/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/images/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

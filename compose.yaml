@@ -1,0 +1,44 @@
+# Dev saja: `docker compose up -d --build` dari folder CaprinaFarm. Production: compose.production.yaml (Fase B6).
+# Kata sandi di sini khusus DB lokal di laptop; production memakai POSTGRES_PASSWORD_FILE.
+name: caprina
+
+services:
+  app:
+    build: docker/dev
+    ports: ["8080:8080"]
+    volumes: [".:/app"]
+    environment:
+      CI_ENVIRONMENT: development
+      database_default_hostname: db
+      database_default_database: caprina
+      database_default_username: caprina
+      database_default_password: caprina_dev
+      database_default_DBDriver: Postgre
+      database_default_port: 5432
+      database_tests_hostname: db
+      database_tests_database: caprina_test
+      database_tests_username: caprina
+      database_tests_password: caprina_dev
+      database_tests_DBDriver: Postgre
+      database_tests_port: 5432
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    image: postgres:18-alpine
+    ports: ["127.0.0.1:5433:5432"] # hanya dari laptop ini; 5433 agar tidak bentrok dengan Postgres lain
+    environment:
+      POSTGRES_USER: caprina
+      POSTGRES_PASSWORD: caprina_dev
+      POSTGRES_DB: caprina
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./docker/dev/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U caprina -d caprina"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
