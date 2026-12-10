@@ -1,1 +1,1 @@
-qrcode-generator 2.0.4 (dist/qrcode.mjs), dari npm. Lisensi MIT.
+qrcode-generator 2.0.4 (dist/qrcode.mjs, diganti nama ke .js: Nginx tidak mengenal MIME .mjs), dari npm. Lisensi MIT.

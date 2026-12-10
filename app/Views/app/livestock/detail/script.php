@@ -10,7 +10,7 @@ import { scanCode, tagInUse } from '<?= asset('js/core/scanner.js') ?>';
 import { compressPhoto } from '<?= asset('js/core/photo.js') ?>';
 import { formModal, formErr, dateField, reasonField, reasonVal, dateVal, atOf, today, weighForm, examForm, closeCaseForm, vaccineForm, feedForm } from '<?= asset('js/core/animal-forms.js') ?>';
 import { formatNum, formatDate, ageLabel, enumLabel, healthKind } from '<?= asset('js/core/format.js') ?>';
-import qrcode from '<?= asset('vendor/qrcode-generator/qrcode.mjs') ?>';
+import qrcode from '<?= asset('vendor/qrcode-generator/qrcode.js') ?>';
 
 const id = Number(new URLSearchParams(location.search).get('id'));
 const role = session.user.role;

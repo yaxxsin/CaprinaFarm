@@ -3,7 +3,7 @@
 //   Aset sengaja tidak stale-while-revalidate: halaman baru + JS lama dari cache bisa tidak cocok setelah rilis.
 // - /api/: tidak pernah di-cache di sini; data offline ada di IndexedDB (sync.js).
 // Naikkan VERSION setiap rilis agar cache lama dibuang.
-const VERSION = 'caprina-v8';
+const VERSION = 'caprina-v9';
 
 const PAGES = ['login', 'dashboard', 'livestock', 'livestock/detail', 'livestock/register', 'feeding', 'report', 'account', 'account/farms', 'sync-queue'];
 const ASSETS = [
@@ -13,7 +13,7 @@ const ASSETS = [
   ...['shell', 'ui', 'api', 'auth', 'config', 'format', 'db', 'sync', 'scanner', 'photo', 'animal-forms'].map((f) => `assets/js/core/${f}.js`),
   // pemindai di browser tanpa BarcodeDetector + QR eartag; disimpan sejak awal agar jalan tanpa sinyal
   'assets/vendor/barcode-detector/polyfill.js', 'assets/vendor/barcode-detector/zxing-exported.js', 'assets/vendor/barcode-detector/zxing_reader.wasm',
-  'assets/vendor/qrcode-generator/qrcode.mjs',
+  'assets/vendor/qrcode-generator/qrcode.js',
 ];
 
 const url = (path) => new URL(path, self.registration.scope).href;
