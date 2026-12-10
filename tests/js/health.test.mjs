@@ -2,13 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { weightDeltaText, dueVaccines, recentVaccine, addDays } from '../../public/assets/js/core/format.js';
-import { handle } from '../../public/assets/js/core/mock-api.js';
-import { MOCK_PASSWORD } from '../../public/assets/js/mock/data.js';
+import { call, DEMO_PASSWORD } from './_client.mjs';
 
-const call = (m, p, body, token) => handle(m, p, body, token, { delay: 0 });
-const tokenOf = async (email) => (await call('POST', '/auth/login', { email, password: MOCK_PASSWORD })).data.token;
-let n = 0;
-const sync = async (token, entity_type, payload) => (await call('POST', '/sync', { device_id: 't', items: [{ client_ref_id: `h-${++n}`, entity_type, payload }] }, token)).data.results[0];
+const tokenOf = async (email) => (await call('POST', '/auth/login', { email, password: DEMO_PASSWORD })).data.token;
+const sync = async (token, entity_type, payload) => (await call('POST', '/sync', { device_id: 't', items: [{ client_ref_id: crypto.randomUUID(), entity_type, payload }] }, token)).data.results[0];
 const animal = async (token, id) => (await call('GET', `/animals/${id}`, null, token)).data;
 const day = new Date().toISOString().slice(0, 10);
 

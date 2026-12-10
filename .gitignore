@@ -83,7 +83,7 @@ php_errors.log
 #-------------------------
 # Composer
 #-------------------------
-vendor/
+/vendor/
 
 #-------------------------
 # IDE / Development Files
@@ -111,3 +111,7 @@ vendor/
 
 # Visual Studio Code
 .vscode/
+
+# Production (B6)
+.env.production
+rclone.conf

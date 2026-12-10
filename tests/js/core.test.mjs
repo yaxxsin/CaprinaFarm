@@ -2,10 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ageLabel, adg, weightChangePct, enumLabel, formatDate } from '../../public/assets/js/core/format.js';
-import { handle } from '../../public/assets/js/core/mock-api.js';
-import { MOCK_PASSWORD } from '../../public/assets/js/mock/data.js';
+import { call, DEMO_PASSWORD } from './_client.mjs';
 
-const call = (m, p, body, token) => handle(m, p, body, token, { delay: 0 });
 
 test('umur dihitung dari tanggal lahir', () => {
   assert.equal(ageLabel('2024-11-09', new Date('2026-12-09T08:00:00')), '2 th 1 bln');
@@ -24,23 +22,27 @@ test('label enum dan tanggal', () => {
   assert.equal(formatDate('2026-12-08'), '08 Des 2026');
 });
 
-test('mock login: salah sandi, nonaktif, berhasil', async () => {
+test('login: salah sandi, nonaktif, berhasil', async () => {
   assert.equal((await call('POST', '/auth/login', { email: 'owner@caprina.test', password: 'x' })).error_code, '401');
-  const off = await call('POST', '/auth/login', { email: 'nonaktif@caprina.test', password: MOCK_PASSWORD });
+  const off = await call('POST', '/auth/login', { email: 'nonaktif@caprina.test', password: DEMO_PASSWORD });
   assert.equal(off.message, 'Akun Anda nonaktif. Hubungi pemilik peternakan.');
-  const ok = await call('POST', '/auth/login', { email: 'OWNER@caprina.test', password: MOCK_PASSWORD });
+  const ok = await call('POST', '/auth/login', { email: 'OWNER@caprina.test', password: DEMO_PASSWORD });
   assert.equal(ok.status, 'success');
   assert.equal(ok.data.user.farms.length, 3);
 });
 
-test('mock login dikunci setelah 5 kali gagal', async () => {
+test('login dikunci setelah 5 kali gagal', async () => {
   for (let i = 0; i < 5; i++) await call('POST', '/auth/login', { email: 'dokter@caprina.test', password: 'x' });
-  const r = await call('POST', '/auth/login', { email: 'dokter@caprina.test', password: MOCK_PASSWORD });
+  const r = await call('POST', '/auth/login', { email: 'dokter@caprina.test', password: DEMO_PASSWORD });
+  assert.equal(r.error_code, '429'); // bukan 401: login page tidak boleh memicu caprina:unauthorized
   assert.match(r.message, /5 menit/);
+  // email tidak terdaftar dikunci dengan cara yang sama (tidak membocorkan email mana yang ada)
+  for (let i = 0; i < 5; i++) await call('POST', '/auth/login', { email: 'tidak-ada@caprina.test', password: 'x' });
+  assert.match((await call('POST', '/auth/login', { email: 'tidak-ada@caprina.test', password: 'x' })).message, /5 menit/);
 });
 
-test('mock isolasi peternakan dan paginasi', async () => {
-  const t = (await call('POST', '/auth/login', { email: 'petugas@caprina.test', password: MOCK_PASSWORD })).data.token;
+test('isolasi peternakan dan paginasi', async () => {
+  const t = (await call('POST', '/auth/login', { email: 'petugas@caprina.test', password: DEMO_PASSWORD })).data.token;
   assert.equal((await call('GET', '/animals', null, null)).error_code, '401');
   assert.equal((await call('GET', '/animals?farm_id=2', null, t)).error_code, '403');
   const r = await call('GET', '/animals?per_page=5&page=2', null, t);

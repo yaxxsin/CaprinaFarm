@@ -40,3 +40,6 @@ if (! defined('SHOW_DEBUG_BACKTRACE')) {
 if (! defined('CI_DEBUG')) {
     define('CI_DEBUG', true);
 }
+
+// Server tes kontrak (compose: app-test) berjalan di mode testing tanpa PHPUnit; SUPPORTPATH biasanya diisi bootstrap PHPUnit.
+defined('SUPPORTPATH') || define('SUPPORTPATH', ROOTPATH . 'tests/_support/');

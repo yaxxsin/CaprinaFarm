@@ -2,7 +2,6 @@
 // S01 Login + S02 Pilih peternakan (UF-01): masuk → ganti sandi sementara → pilih farm → unduh data offline → Beranda.
 import { $, esc, toast, base } from '<?= asset('js/core/ui.js') ?>';
 import { api } from '<?= asset('js/core/api.js') ?>';
-import { config } from '<?= asset('js/core/config.js') ?>';
 import { refreshCache } from '<?= asset('js/core/sync.js') ?>';
 import * as auth from '<?= asset('js/core/auth.js') ?>';
 
@@ -43,7 +42,7 @@ $('#stepLogin').addEventListener('submit', async (e) => {
   const form = e.currentTarget;
   const email = $('#email').value.trim(), password = $('#password').value;
   if (!email || !password) return fail(form, 'Email dan kata sandi wajib diisi.');
-  if (!config.useMock && !navigator.onLine) return fail(form, 'Login pertama butuh koneksi internet.');
+  if (!navigator.onLine) return fail(form, 'Login pertama butuh koneksi internet.');
   $('button', form).disabled = true;
   $('.form-error', form).textContent = '';
   try {

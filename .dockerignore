@@ -1,0 +1,14 @@
+# Hanya kode yang dibutuhkan image production (docker/prod/Dockerfile).
+.git
+.env*
+env
+rclone.conf
+writable
+tests
+build
+node_modules
+compose*.yaml
+phpunit*.xml
+# mock hanya untuk dev (config.js memuatnya saat caprinaMock=1)
+public/assets/js/mock
+public/assets/js/core/mock-api.js

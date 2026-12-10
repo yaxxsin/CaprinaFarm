@@ -5,10 +5,12 @@ name: caprina
 services:
   app:
     build: docker/dev
+    image: caprina-dev # nama eksplisit: tanpa ini default-nya caprina-app, bentrok dengan image production
     ports: ["8080:8080"]
-    volumes: [".:/app"]
+    volumes: [".:/app", "./docker/dev/php.ini:/usr/local/etc/php/conf.d/caprina.ini:ro"]
     environment:
       CI_ENVIRONMENT: development
+      CAPRINA_FILE_KEY: 75cb759a0db9cf1cf225c34bc073adb571f910c47795208747c2778f39fb2c63 # kunci HMAC URL foto, khusus dev
       database_default_hostname: db
       database_default_database: caprina
       database_default_username: caprina
@@ -21,6 +23,23 @@ services:
       database_tests_password: caprina_dev
       database_tests_DBDriver: Postgre
       database_tests_port: 5432
+    depends_on:
+      db: { condition: service_healthy }
+
+  # Server untuk tes kontrak (tests/js/_client.mjs): mode testing → DB grup 'tests' (caprina_test) + POST /api/v1/_test/reset.
+  # Nyalakan hanya saat perlu: docker compose --profile test up -d app-test
+  app-test:
+    build: docker/dev
+    image: caprina-dev # image dev yang sama dengan app
+    profiles: [test]
+    ports: ["127.0.0.1:8081:8080"]
+    volumes: [".:/app", "./docker/dev/php.ini:/usr/local/etc/php/conf.d/caprina.ini:ro"]
+    environment:
+      CI_ENVIRONMENT: testing
+      CAPRINA_FILE_KEY: 75cb759a0db9cf1cf225c34bc073adb571f910c47795208747c2778f39fb2c63
+      database_tests_hostname: db
+      database_tests_username: caprina
+      database_tests_password: caprina_dev
     depends_on:
       db: { condition: service_healthy }
 

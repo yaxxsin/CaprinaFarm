@@ -1,0 +1,8 @@
+# TLS=http: tanpa HTTPS, hanya untuk gladi di laptop atau di belakang load balancer yang memegang TLS.
+limit_req_zone $binary_remote_addr zone=login:10m rate=10r/m;
+
+server {
+    listen 80;
+    server_name _;
+    include /etc/nginx/caprina.inc;
+}

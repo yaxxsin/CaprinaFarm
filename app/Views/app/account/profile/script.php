@@ -68,6 +68,7 @@ addEventListener('appinstalled', installState);
 installState();
 
 $('#btnUsers').classList.toggle('hidden', session.user.role !== 'OWNER');
+$('#btnFarms').classList.toggle('hidden', !['OWNER', 'FARM_MANAGER'].includes(session.user.role));
 show(session.user);
-api('GET', '/auth/me').then((r) => show(r.data)).catch(() => {});
+addEventListener('caprina:user', () => show(session.user)); // shell.js memperbarui sesi dari /auth/me
 </script>

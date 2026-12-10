@@ -10,6 +10,7 @@ import { scanCode, tagInUse } from '<?= asset('js/core/scanner.js') ?>';
 import { compressPhoto } from '<?= asset('js/core/photo.js') ?>';
 import { formModal, formErr, dateField, reasonField, reasonVal, dateVal, atOf, today, weighForm, examForm, closeCaseForm, vaccineForm, feedForm } from '<?= asset('js/core/animal-forms.js') ?>';
 import { formatNum, formatDate, ageLabel, enumLabel, healthKind } from '<?= asset('js/core/format.js') ?>';
+import qrcode from '<?= asset('vendor/qrcode-generator/qrcode.mjs') ?>';
 
 const id = Number(new URLSearchParams(location.search).get('id'));
 const role = session.user.role;
@@ -60,8 +61,9 @@ function menuItems() {
     revert: !active() && role === 'OWNER',
     tag: active() && role !== 'VET',
     photo: active(),
+    qr: true,
   };
-  return [['move', 'Pindah kandang'], ['status', 'Ubah status'], ['revert', 'Batalkan status'], ['tag', 'Ganti eartag'], ['photo', 'Ganti foto']]
+  return [['qr', 'QR eartag'], ['move', 'Pindah kandang'], ['status', 'Ubah status'], ['revert', 'Batalkan status'], ['tag', 'Ganti eartag'], ['photo', 'Ganti foto']]
     .filter(([k]) => can[k]).map(([k, label]) => `<button type="button" role="menuitem" data-menu="${k}">${label}</button>`).join('');
 }
 
@@ -161,7 +163,26 @@ async function submit(entry, changes, okMsg) {
 }
 
 
+// QR eartag (prd.md → Isi QR eartag): isi = tag_code polos, error correction H, kode juga tercetak sebagai teks.
+function qrSvg(code) {
+  const q = qrcode(0, 'H');
+  q.addData(code);
+  q.make();
+  return q.createSvgTag({ cellSize: 8, margin: 2, scalable: true, alt: `QR ${code}` });
+}
+
 const actions = {
+  qr() {
+    const label = `<div class="qr-label">${qrSvg(a.tag_code)}<strong>${esc(a.tag_code)}</strong>${a.name ? `<span>${esc(a.name)}</span>` : ''}</div>`;
+    openModal(`QR eartag · ${a.tag_code}`, label, '<button class="btn" type="button" data-modal="close">Tutup</button><button class="btn btn-primary" type="button" id="printQr">Cetak label</button>');
+    $('#printQr').addEventListener('click', () => {
+      const sheet = Object.assign(document.createElement('div'), { id: 'printLabel', innerHTML: label });
+      document.body.append(sheet);
+      document.body.classList.add('printing');
+      addEventListener('afterprint', () => { sheet.remove(); document.body.classList.remove('printing'); }, { once: true });
+      print();
+    });
+  },
   move() {
     const options = barns.filter((b) => b.farm_id === a.farm_id && b.id !== a.barn_id && b.status === 'AKTIF')
       .map((b) => `<option value="${b.id}">${esc(b.name)}${b.population != null ? ` · ${b.population}/${b.capacity}` : ''}</option>`).join('');

@@ -20,6 +20,15 @@ export function setSession(data) {
   save();
 }
 
+// Profil terbaru dari /auth/me (mis. daftar peternakan berubah); token dan peternakan aktif tetap.
+export function setUser(u) {
+  if (!session) return;
+  session.user = u;
+  // peternakan aktif dihapus/dinonaktifkan → kembali ke pilihan awal seperti saat login
+  if (session.farmId && !u.farms.some((f) => String(f.id) === session.farmId)) session.farmId = u.role === 'OWNER' ? '' : String(u.farms[0]?.id ?? '');
+  save();
+}
+
 export function clearSession() { session = null; save(); }
 
 export const hasRole = (...roles) => !!session && roles.includes(session.user.role);

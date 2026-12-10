@@ -1,11 +1,9 @@
 // Fase 5: laporan dan kelola pengguna. Jalankan: node --test tests/js/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { handle } from '../../public/assets/js/core/mock-api.js';
-import { MOCK_PASSWORD } from '../../public/assets/js/mock/data.js';
+import { call, API_URL, DEMO_PASSWORD } from './_client.mjs';
 
-const call = (m, p, body, token) => handle(m, p, body, token, { delay: 0 });
-const login = (email, password = MOCK_PASSWORD) => call('POST', '/auth/login', { email, password });
+const login = (email, password = DEMO_PASSWORD) => call('POST', '/auth/login', { email, password });
 const tokenOf = async (email) => (await login(email)).data.token;
 const day = new Date().toISOString().slice(0, 10);
 const report = (token, extra) => call('POST', '/reports', { type: 'PAKAN', farm_id: '1', date_from: '2026-11-01', date_to: day, format: 'XLSX', ...extra }, token);
@@ -23,8 +21,13 @@ test('laporan: hak akses per peran, periode kosong, unduh', async () => {
   assert.ok(list.length >= 4 && list.length <= 10);
   const d = (await call('GET', `/reports/${list[0].id}/download`, null, owner)).data;
   assert.match(d.filename, /\.csv$/);
-  assert.match(decodeURIComponent(d.url.split(',')[1]), /Kandang;Jenis pakan;Total \(kg\)/);
+  // URL bertanda tangan tanpa token; file asli disimpan saat laporan dibuat
+  const text = await (await fetch(new URL(d.url, API_URL))).text();
+  assert.match(text, /Kandang;Jenis pakan;Total \(kg\)/);
   assert.equal((await call('GET', `/reports/${list[0].id}/download`, null, fm)).error_code, '404'); // laporan orang lain
+  // Populasi: satu baris per kandang yang berisi ternak
+  const barns = (await call('GET', '/master/barns', null, owner)).data.filter((b) => b.population > 0).length;
+  assert.equal((await report(owner, { type: 'POPULASI', farm_id: '' })).data.rows, barns);
 });
 
 test('pengguna: hanya Owner, email unik, sandi sementara wajib diganti, nonaktif langsung keluar', async () => {

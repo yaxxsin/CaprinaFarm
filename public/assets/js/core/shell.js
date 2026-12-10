@@ -40,6 +40,15 @@ function fillHeader() {
   sel.disabled = opts.length < 2;
 }
 
+// Profil di sesi disimpan saat login; perbarui dari server (nama, peran, peternakan bisa diubah Owner kapan saja).
+export async function refreshUser() {
+  try {
+    auth.setUser((await api('GET', '/auth/me')).data);
+    fillHeader();
+    dispatchEvent(new Event('caprina:user'));
+  } catch { /* tanpa sinyal: tetap pakai data sesi */ }
+}
+
 // Indikator header: jumlah data belum terkirim; ikon merah saat tanpa sinyal.
 async function updateSyncBadge() {
   const n = await unsent();
@@ -102,6 +111,7 @@ function wire() {
 
 if (session && !session.user.must_change_password && guardRole()) {
   fillHeader();
+  refreshUser();
   wire();
   const msg = sessionStorage.getItem('caprinaFlash');
   if (msg) { sessionStorage.removeItem('caprinaFlash'); toast(msg); }

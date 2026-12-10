@@ -1,6 +1,5 @@
-// Pemindai eartag S04 (SC-01–SC-06). Kamera memakai BarcodeDetector bawaan (Chrome Android).
-// shortcut: tanpa polyfill — browser tanpa BarcodeDetector (Safari iOS) hanya dapat input ID manual; pasang polyfill
-// barcode-detector (zxing-wasm) di startCamera() saat iOS mulai dipakai (SC-03).
+// Pemindai eartag S04 (SC-01–SC-06). Kamera memakai BarcodeDetector bawaan (Chrome Android); browser tanpa itu
+// (Chrome/Edge Windows, Safari iOS) memuat polyfill zxing-wasm lokal dari assets/vendor, sekali, saat scan pertama.
 import { $, esc, base, toast, openModal, closeModal } from './ui.js';
 import { normalizeTag, findByTag } from './format.js';
 import * as db from './db.js';
@@ -79,9 +78,22 @@ function beep() {
   } catch { /* tanpa bunyi pun tidak apa-apa */ }
 }
 
+const VENDOR = `${base}/assets/vendor/barcode-detector`;
+// Pasang window.BarcodeDetector jika belum ada; wasm diambil dari server sendiri (bukan CDN) agar jalan offline.
+async function ensureDetector() {
+  if ('BarcodeDetector' in window) return true;
+  try {
+    const { setZXingModuleOverrides } = await import(`${VENDOR}/polyfill.js`);
+    setZXingModuleOverrides({ locateFile: (path, prefix) => (path.endsWith('.wasm') ? `${VENDOR}/${path}` : prefix + path) });
+    return 'BarcodeDetector' in window;
+  } catch {
+    return false;
+  }
+}
+
 async function startCamera() {
   const preview = $('#scanPreview');
-  if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) {
+  if (!(await ensureDetector()) || !navigator.mediaDevices?.getUserMedia) {
     preview.classList.add('hidden');
     $('#scanNote').textContent = 'Pemindai kamera belum didukung di browser ini. Ketik ID eartag di bawah.';
     $('#scanNote').classList.remove('hidden');

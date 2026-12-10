@@ -9,26 +9,19 @@ export class ApiError extends Error {
 const OFFLINE_MSG = 'Tidak ada koneksi internet.';
 
 export async function api(method, path, body) {
-  let res;
   const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
-  if (config.useMock) {
-    if (globalThis.navigator?.onLine === false) throw new ApiError(0, OFFLINE_MSG, []); // mock ikut meniru kondisi tanpa sinyal
-    const { handle } = await import('./mock-api.js');
-    res = await handle(method, path, body, token());
-  } else {
-    let r;
-    try {
-      r = await fetch(config.apiBase + path, {
-        method,
-        // FormData (unggah foto): browser yang mengisi Content-Type multipart beserta boundary.
-        headers: { Accept: 'application/json', ...(body && !isForm ? { 'Content-Type': 'application/json' } : {}), ...(token() ? { Authorization: `Bearer ${token()}` } : {}) },
-        body: isForm ? body : body ? JSON.stringify(body) : undefined,
-      });
-    } catch {
-      throw new ApiError(0, OFFLINE_MSG, []);
-    }
-    res = await r.json().catch(() => ({ error_code: String(r.status), status: 'error', message: 'Terjadi kesalahan di server.', data: [] }));
+  let r;
+  try {
+    r = await fetch(config.apiBase + path, {
+      method,
+      // FormData (unggah foto): browser yang mengisi Content-Type multipart beserta boundary.
+      headers: { Accept: 'application/json', ...(body && !isForm ? { 'Content-Type': 'application/json' } : {}), ...(token() ? { Authorization: `Bearer ${token()}` } : {}) },
+      body: isForm ? body : body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new ApiError(0, OFFLINE_MSG, []);
   }
+  const res = await r.json().catch(() => ({ error_code: String(r.status), status: 'error', message: 'Terjadi kesalahan di server.', data: [] }));
   if (res.status !== 'success') {
     if (res.error_code === '401') dispatchEvent(new CustomEvent('caprina:unauthorized'));
     throw new ApiError(res.error_code, res.message, res.data);

@@ -2,13 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeTag, findByTag } from '../../public/assets/js/core/format.js';
-import { handle } from '../../public/assets/js/core/mock-api.js';
-import { MOCK_PASSWORD } from '../../public/assets/js/mock/data.js';
+import { call, API_URL, DEMO_PASSWORD } from './_client.mjs';
 
-const call = (m, p, body, token) => handle(m, p, body, token, { delay: 0 });
-const tokenOf = async (email) => (await call('POST', '/auth/login', { email, password: MOCK_PASSWORD })).data.token;
-let n = 0;
-const sync = async (token, entity_type, payload) => (await call('POST', '/sync', { device_id: 't', items: [{ client_ref_id: `ref-${++n}`, entity_type, payload }] }, token)).data.results[0];
+const tokenOf = async (email) => (await call('POST', '/auth/login', { email, password: DEMO_PASSWORD })).data.token;
+// JPEG 1×1 asli: backend memeriksa isi file, bukan tipe yang dikirim klien.
+const JPEG_1PX = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64');
+const sync = async (token, entity_type, payload) => (await call('POST', '/sync', { device_id: 't', items: [{ client_ref_id: crypto.randomUUID(), entity_type, payload }] }, token)).data.results[0];
 const animal = { tag_code: 'TEST-001', initial_weight_kg: 18.5, breed_id: 1, sex: 'BETINA', birth_date: '2026-01-10', category: 'BAKALAN', farm_id: 1, barn_id: 2, origin: 'BELI' };
 
 test('normalisasi kode eartag dan pencarian tag lama', () => {
@@ -67,8 +66,8 @@ test('foto: multipart, idempoten per client_ref_id, jadi foto profil', async () 
   const op = await tokenOf('petugas@caprina.test');
   const form = () => {
     const f = new FormData();
-    f.append('photo', new Blob([new Uint8Array([255, 216, 255])], { type: 'image/jpeg' }), 'foto.jpg');
-    f.append('client_ref_id', 'photo-1');
+    f.append('photo', new Blob([JPEG_1PX], { type: 'image/jpeg' }), 'foto.jpg');
+    f.append('client_ref_id', '6f1c2b8e-0d4a-4c1e-9b7a-3e5f8a2d1c00'); // UUID seperti crypto.randomUUID() di frontend
     return f;
   };
   const first = await call('POST', '/animals/10/photos', form(), op);
@@ -76,7 +75,10 @@ test('foto: multipart, idempoten per client_ref_id, jadi foto profil', async () 
   assert.equal(first.data.id, again.data.id);
   const detail = (await call('GET', '/animals/10', null, op)).data;
   assert.equal(detail.main_photo_id, first.data.id);
-  assert.match((await call('GET', `/photos/${first.data.id}/url`, null, op)).data.url, /^data:image\/jpeg;base64,/);
+  const { url } = (await call('GET', `/photos/${first.data.id}/url`, null, op)).data;
+  // URL bertanda tangan bisa dibuka tanpa token; tanda tangan palsu ditolak
+  assert.equal((await fetch(new URL(url, API_URL))).headers.get('content-type'), 'image/jpeg');
+  assert.equal((await fetch(new URL(url.replace(/sig=../, 'sig=00'), API_URL))).status, 403);
   const bad = new FormData();
   bad.append('photo', new Blob(['x'], { type: 'text/plain' }));
   assert.equal((await call('POST', '/animals/10/photos', bad, op)).error_code, '400');

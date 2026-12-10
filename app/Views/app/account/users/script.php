@@ -1,6 +1,6 @@
 <script type="module" <?= csp_script_nonce() ?>>
 // S17 Pengguna (UF-16), hanya Owner. Sandi sementara tampil sekali; Owner tidak bisa menonaktifkan akunnya sendiri.
-import { session } from '<?= asset('js/core/shell.js') ?>';
+import { session, refreshUser } from '<?= asset('js/core/shell.js') ?>';
 import { $, $$, esc, base, status, toast, closeModal, openModal } from '<?= asset('js/core/ui.js') ?>';
 import { api } from '<?= asset('js/core/api.js') ?>';
 import { formModal, formErr } from '<?= asset('js/core/animal-forms.js') ?>';
@@ -78,6 +78,7 @@ function editUser(u) {
     if (u.is_active && !v.is_active && !confirm(`Nonaktifkan ${u.full_name}? Akun ini langsung keluar dari semua perangkat.`)) return;
     try {
       await api('PATCH', `/users/${u.id}`, v);
+      if (self) refreshUser(); // nama di sidebar/profil ikut berubah
       closeModal();
       toast('Pengguna diperbarui.');
       load();

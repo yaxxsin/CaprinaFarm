@@ -2,7 +2,7 @@
 <?= $this->section('content') ?>
 <div class="page-intro">
     <div><div class="eyebrow">ACCOUNT SETTINGS</div><h2 class="heading">Akun &amp; Profil</h2><div class="subheading">Informasi akun dan preferensi penggunaan aplikasi.</div></div>
-    <div class="page-actions"><a class="btn btn-soft hidden" id="btnUsers" href="<?= base_url('account/users') ?>"><?= icon('users') ?>Kelola pengguna</a></div>
+    <div class="page-actions"><a class="btn btn-soft hidden" id="btnUsers" href="<?= base_url('account/users') ?>"><?= icon('users') ?>Kelola pengguna</a><a class="btn btn-soft hidden" id="btnFarms" href="<?= base_url('account/farms') ?>"><?= icon('barn') ?>Peternakan &amp; kandang</a></div>
 </div>
 <div class="profile-grid">
     <section class="card profile-card">

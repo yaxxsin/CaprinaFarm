@@ -79,7 +79,7 @@ export function recentVaccine(status, typeId, date, days = 14) {
 }
 
 // Peringatan dini per ternak aktif (UF-14): kasus terbuka, vaksin jatuh tempo ≤ 7 hari, lewat interval timbang farm.
-// Dipakai server (mock) untuk /alerts dan filter ?alert=, dan oleh daftar ternak saat tanpa sinyal.
+// Dipakai daftar ternak saat tanpa sinyal (server punya rumus yang sama di Animals::ALERTS).
 export const ALERT_LABEL = { case: 'Kasus kesehatan terbuka', vaccine: 'Vaksin jatuh tempo ≤ 7 hari', weigh: 'Perlu ditimbang' };
 export function alertKinds(a, farm, today) {
   if (a.life_status !== 'AKTIF') return [];
