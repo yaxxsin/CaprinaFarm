@@ -1,0 +1,2 @@
+# Script yang dijalankan di container Linux wajib LF: CRLF (Git di Windows) membuat shebang /bin/sh tidak ditemukan.
+*.sh text eol=lf
