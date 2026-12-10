@@ -1,5 +1,13 @@
-# TLS=http: tanpa HTTPS, hanya untuk gladi di laptop atau di belakang load balancer yang memegang TLS.
+# TLS=http: tanpa HTTPS, untuk gladi di laptop atau di belakang Cloudflare Tunnel / load balancer yang memegang TLS.
 limit_req_zone $binary_remote_addr zone=login:10m rate=10r/m;
+
+# IP asli pengguna dari Cloudflare (CF-Connecting-IP), agar rate limit dan kunci login berlaku per pengguna, bukan per
+# cloudflared. Header hanya dipercaya dari alamat privat (cloudflared di host/jaringan Docker); dari internet diabaikan.
+set_real_ip_from 127.0.0.1;
+set_real_ip_from 10.0.0.0/8;
+set_real_ip_from 172.16.0.0/12;
+set_real_ip_from 192.168.0.0/16;
+real_ip_header CF-Connecting-IP;
 
 server {
     listen 80;
