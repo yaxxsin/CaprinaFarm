@@ -115,6 +115,8 @@
 .goat-photo{width:82px;height:82px;border-radius:18px;background:var(--surface-green);border:1px solid var(--border);display:grid;place-items:center;overflow:hidden;color:var(--green-700);flex:none}
 .goat-photo svg{width:38px;height:38px}
 .goat-photo img{width:100%;height:100%;object-fit:cover}
+.photo-zoom{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.photo-full{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:14px}
 .goat-photo-actions{display:flex;flex-direction:column;gap:6px}
 .goat-photo-actions .btn{height:34px;font-size:11px;padding:0 10px}
 .tracking-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}

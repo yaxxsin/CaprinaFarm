@@ -94,7 +94,7 @@ function render() {
   $('#detail').innerHTML = `${banner}
   <section class="card card-pad">
     <div class="goat-hero">
-      <div class="goat-photo">${photoUrl ? `<img src="${esc(photoUrl)}" alt="Foto ${esc(a.tag_code)}">` : icon('goat')}</div>
+      <div class="goat-photo">${photoUrl ? `<button type="button" class="photo-zoom" id="photoZoom" aria-label="Perbesar foto ${esc(a.tag_code)}"><img src="${esc(photoUrl)}" alt="Foto ${esc(a.tag_code)}"></button>` : icon('goat')}</div>
       <div class="goat-hero-main"><h3>${esc(a.tag_code)}${a.name ? ` · ${esc(a.name)}` : ''}</h3>
         <p>${esc(breed)} · ${enumLabel(a.sex)} · ${ageLabel(a.birth_date)}${a.birth_date_estimated ? ' (perkiraan)' : ''}</p>
         <div class="goat-hero-tags">${status(enumLabel(a.health_status), healthKind(a.health_status))}${status(enumLabel(a.life_status), LIFE_KIND[a.life_status])}${status(enumLabel(a.category), '')}</div></div>
@@ -300,6 +300,7 @@ $('#moreBtn').addEventListener('click', () => {
   $('#moreBtn').setAttribute('aria-expanded', String(open));
 });
 document.addEventListener('click', (e) => {
+  if (e.target.closest('#photoZoom')) return openModal(`Foto · ${a.tag_code}`, `<img class="photo-full" src="${esc(photoUrl)}" alt="Foto ${esc(a.tag_code)}">`, '<button class="btn" type="button" data-modal="close">Tutup</button>');
   if (!e.target.closest('.more-wrap')) $('#moreMenu').classList.remove('open');
   const m = e.target.closest('[data-menu]');
   if (m) { $('#moreMenu').classList.remove('open'); actions[m.dataset.menu](); }
