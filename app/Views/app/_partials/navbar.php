@@ -1,6 +1,5 @@
 <div class="top-left">
     <button class="mobile-menu" id="menuToggle" aria-label="Buka menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-    <button class="icon-btn collapse-btn" id="collapseToggle" aria-label="Ciutkan menu" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg></button>
     <h1 class="page-title"><?= esc($title ?? 'Caprina') ?></h1>
 </div>
 <div class="top-actions">

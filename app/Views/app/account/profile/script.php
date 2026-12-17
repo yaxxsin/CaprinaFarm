@@ -40,7 +40,10 @@ $('#pwForm').addEventListener('submit', async (e) => {
 });
 
 const themeLabel = () => { $('#btnTheme').textContent = document.documentElement.classList.contains('dark') ? 'Matikan' : 'Nyalakan'; };
-$('#btnTheme').addEventListener('click', () => { $('#themeToggle').click(); themeLabel(); });
+$('#btnTheme').addEventListener('click', () => {
+  localStorage.setItem('caprinaTheme', document.documentElement.classList.toggle('dark') ? 'dark' : 'light');
+  themeLabel();
+});
 themeLabel();
 $('#btnLogout').addEventListener('click', () => $('#logoutBtn').click());
 

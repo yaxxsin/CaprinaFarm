@@ -38,7 +38,7 @@
 .page-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 .mobile-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:25}
 /* Sidebar ciut (desktop): hanya ikon; label tampil sebagai tooltip (title) */
-.collapse-btn{display:grid}.collapse-btn svg{transition:transform .2s}
+.collapse-btn svg{transition:transform .2s}
 .sidebar,.main{transition:width .2s ease,margin-left .2s ease,transform .25s ease}
 @media(min-width:761px){
   :root.sidebar-collapsed{--sidebar:88px} /* :root agar menang atas --sidebar di media query components.css */

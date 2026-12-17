@@ -80,7 +80,8 @@ function wire() {
   const syncCollapse = () => {
     const on = document.documentElement.classList.contains('sidebar-collapsed');
     collapse.setAttribute('aria-expanded', String(!on));
-    collapse.setAttribute('aria-label', on ? 'Lebarkan menu' : 'Ciutkan menu');
+    collapse.title = on ? 'Lebarkan menu' : 'Ciutkan menu';
+    collapse.querySelector('span').textContent = collapse.title;
   };
   syncCollapse();
   collapse.addEventListener('click', () => {
@@ -90,10 +91,6 @@ function wire() {
   $('#farmSelect').addEventListener('change', (e) => {
     auth.setActiveFarm(e.target.value);
     dispatchEvent(new CustomEvent('caprina:farmchange', { detail: e.target.value }));
-  });
-  $('#themeToggle').addEventListener('click', () => {
-    const dark = document.documentElement.classList.toggle('dark');
-    localStorage.setItem('caprinaTheme', dark ? 'dark' : 'light');
   });
   $('#notificationBtn').addEventListener('click', () => { if ($('#notificationMenu').classList.toggle('open')) loadAlerts(); });
   document.addEventListener('click', (e) => {

@@ -24,7 +24,7 @@ $active = $menu ?? '';
     <?php endforeach ?>
 </nav>
 <div class="sidebar-bottom">
-    <button class="nav-link" id="themeToggle" title="Mode gelap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>Mode gelap</button>
+    <button class="nav-link collapse-btn" id="collapseToggle" title="Ciutkan menu" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg><span>Ciutkan menu</span></button>
     <button class="nav-link" id="logoutBtn" title="Keluar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>Keluar</button>
     <div class="user-card"><div class="avatar" id="userInitials"></div><div><div class="user-name" id="userName"></div><div class="user-role" id="userRole"></div></div></div>
 </div>
