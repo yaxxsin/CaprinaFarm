@@ -9,6 +9,7 @@ export const S = { WAIT: 'MENUNGGU', SENDING: 'MENGIRIM', SENT: 'TERKIRIM', FAIL
 export const STATUS_KIND = { MENUNGGU: 'warning', MENGIRIM: 'info', TERKIRIM: 'success', GAGAL: 'danger', DIBATALKAN: '' };
 export const SAVED_OFFLINE_MSG = 'Tersimpan di HP. Data akan dikirim otomatis saat ada sinyal.';
 const BATCH = 50;
+const RETRY_MS = 30000;
 const KEEP_DAYS = 30; // shortcut: riwayat Terkirim/Dibatalkan dihapus setelah 30 hari; ubah jika perlu audit di perangkat.
 
 // ---------- fungsi murni (dites di tests/js) ----------
@@ -148,7 +149,7 @@ async function uploadPhotos() {
       await db.put('queue', applyResult(p, { status: 'DITERIMA', entity_id: res.data.id }));
       total.sent++;
     } catch (e) {
-      if (e.code === 0 || e.code === 401) break; // sinyal/sesi: coba lagi nanti, status tetap Menunggu
+      if (e.code === 0 || e.code === 401 || e.code >= 500) break; // sinyal/sesi/server sedang gangguan: coba lagi nanti, tetap Menunggu
       await db.put('queue', applyResult(p, { status: 'DITOLAK', message: e.message }));
       total.failed++;
     }
@@ -164,6 +165,8 @@ export async function startAutoSync(onResult) {
   const run = () => syncNow().then(onResult);
   addEventListener('online', run);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') run(); });
+  // Event 'online' sering datang sebelum internet benar-benar jalan (HP baru tersambung): coba lagi berkala selama masih ada antrian.
+  setInterval(async () => { if (navigator.onLine && document.visibilityState === 'visible' && (await myItems()).some((i) => i.status === S.WAIT)) run(); }, RETRY_MS);
   run();
 }
 
@@ -172,8 +175,13 @@ export async function startAutoSync(onResult) {
 const MASTER = ['farms', 'barns', 'breeds', 'vaccine-types', 'feed-types'];
 
 // shortcut: unduh ulang semua ternak (100 per halaman); ganti ke delta (?updated_since=) jika populasi > ±5.000 ekor.
-export async function refreshCache() {
+// Data master kecil (ras, kandang, jenis vaksin/pakan): diambil ulang setiap halaman dibuka saat online.
+export async function refreshMaster() {
   for (const kind of MASTER) await db.put('master', { kind, data: (await api('GET', `/master/${kind}`)).data });
+}
+
+export async function refreshCache() {
+  await refreshMaster();
   const animals = [];
   for (let page = 1; ; page++) {
     const { items, total } = (await api('GET', `/animals?per_page=100&page=${page}`)).data;

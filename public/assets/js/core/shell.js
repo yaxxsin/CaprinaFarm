@@ -4,7 +4,7 @@ import { $, $$, esc, toast, base, closeModal } from './ui.js';
 import { api, qs } from './api.js';
 import * as auth from './auth.js';
 import * as db from './db.js';
-import { startAutoSync, unsent } from './sync.js';
+import { startAutoSync, unsent, refreshMaster } from './sync.js';
 
 const NO_ACCESS = 'Anda tidak punya akses untuk tindakan ini.';
 const goto = (path) => location.replace(`${base}/${path}`);
@@ -112,6 +112,7 @@ function wire() {
 if (session && !session.user.must_change_password && guardRole()) {
   fillHeader();
   refreshUser();
+  if (navigator.onLine) refreshMaster().catch(() => {}); // pilihan baru (mis. ras) muncul tanpa login ulang
   wire();
   const msg = sessionStorage.getItem('caprinaFlash');
   if (msg) { sessionStorage.removeItem('caprinaFlash'); toast(msg); }
