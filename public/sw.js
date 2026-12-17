@@ -3,7 +3,7 @@
 //   Aset sengaja tidak stale-while-revalidate: halaman baru + JS lama dari cache bisa tidak cocok setelah rilis.
 // - /api/: tidak pernah di-cache di sini; data offline ada di IndexedDB (sync.js).
 // Naikkan VERSION setiap rilis agar cache lama dibuang.
-const VERSION = 'caprina-v14';
+const VERSION = 'caprina-v15';
 
 const PAGES = ['login', 'dashboard', 'livestock', 'livestock/detail', 'livestock/register', 'feeding', 'report', 'account', 'account/farms', 'sync-queue'];
 const ASSETS = [

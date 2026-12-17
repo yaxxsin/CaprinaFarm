@@ -26,7 +26,7 @@
 .searchbox svg{width:20px;height:20px;flex:none}.searchbox input{border:0;outline:0;background:transparent;width:100%;min-width:0;color:var(--text);font-size:14px}
 .select-wrap{position:relative}
 .farm-select{height:48px;min-width:280px;max-width:380px;padding:0 40px 0 17px;border:1px solid #dce2dc;border-radius:16px;background:#fff;color:var(--text);font-weight:650;outline:none;appearance:none}
-.select-wrap:after{content:'⌄';position:absolute;right:16px;top:10px;font-size:20px;color:#53675d;pointer-events:none}
+.select-wrap:after{content:'';position:absolute;right:18px;top:50%;width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
 .icon-btn{width:48px;height:48px;border:1px solid #dce2dc;background:#fff;border-radius:16px;display:grid;place-items:center;color:var(--green-900);position:relative}
 .icon-btn svg{width:21px;height:21px}.dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#d95c46;right:10px;top:9px;border:1px solid white}
 .mobile-menu{display:none;width:42px;height:42px;border:1px solid var(--border);background:#fff;border-radius:13px;place-items:center;color:var(--green-800)}
