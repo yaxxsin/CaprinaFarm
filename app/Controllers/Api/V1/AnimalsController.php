@@ -12,7 +12,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 class AnimalsController extends ApiController
 {
     private const MASTER = [
-        'breeds'        => 'SELECT to_jsonb(x) AS j FROM breeds x ORDER BY id',
+        'breeds'        => "SELECT to_jsonb(x) AS j FROM breeds x ORDER BY x.name = 'Lainnya', id",
         'vaccine-types' => 'SELECT to_jsonb(x) AS j FROM vaccine_types x ORDER BY id',
         'feed-types'    => 'SELECT to_jsonb(x) AS j FROM feed_types x ORDER BY id',
     ];

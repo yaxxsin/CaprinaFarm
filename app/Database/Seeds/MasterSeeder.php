@@ -18,7 +18,7 @@ class MasterSeeder extends Seeder
             ['id' => 3, 'code' => 'OPERATOR', 'name' => 'Petugas Kandang'],
             ['id' => 4, 'code' => 'VET', 'name' => 'Dokter Hewan'],
         ]);
-        $this->db->table('breeds')->insertBatch(array_map(static fn ($n) => ['name' => $n], ['Etawa', 'Boer', 'Jawarandu', 'Kacang', 'Lainnya']));
+        $this->db->table('breeds')->insertBatch(array_map(static fn ($n) => ['name' => $n], ['Etawa', 'Boer', 'Jawarandu', 'Kacang', 'Cross Dorper', 'Lainnya']));
         $this->db->table('feed_types')->insertBatch([
             ['name' => 'Hijauan segar', 'category' => 'HIJAUAN', 'default_unit' => 'KG'],
             ['name' => 'Konsentrat', 'category' => 'KONSENTRAT', 'default_unit' => 'KG'],
