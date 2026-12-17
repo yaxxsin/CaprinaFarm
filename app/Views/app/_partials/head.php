@@ -11,7 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="Caprina">
 <script <?= csp_script_nonce() ?>>window.CAPRINA_BASE = <?= json_encode(rtrim(base_url(), '/')) ?>;</script>
 <!-- Mode gelap dipasang sebelum CSS dimuat agar tidak berkedip -->
-<script <?= csp_script_nonce() ?>>if (localStorage.getItem('caprinaTheme') === 'dark') document.documentElement.classList.add('dark');</script>
+<script <?= csp_script_nonce() ?>>if (localStorage.getItem('caprinaTheme') === 'dark') document.documentElement.classList.add('dark');
+if (localStorage.getItem('caprinaSidebar') === 'collapsed') document.documentElement.classList.add('sidebar-collapsed');</script>
 <link rel="stylesheet" href="<?= asset('css/tokens.css') ?>">
 <link rel="stylesheet" href="<?= asset('css/layout.css') ?>">
 <link rel="stylesheet" href="<?= asset('css/components.css') ?>">

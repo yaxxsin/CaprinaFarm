@@ -76,6 +76,17 @@ function wire() {
   const closeSidebar = () => { $('#sidebar').classList.remove('open'); $('#mobileOverlay').classList.remove('open'); };
   $('#menuToggle').addEventListener('click', () => { $('#sidebar').classList.add('open'); $('#mobileOverlay').classList.add('open'); });
   $('#mobileOverlay').addEventListener('click', closeSidebar);
+  const collapse = $('#collapseToggle');
+  const syncCollapse = () => {
+    const on = document.documentElement.classList.contains('sidebar-collapsed');
+    collapse.setAttribute('aria-expanded', String(!on));
+    collapse.setAttribute('aria-label', on ? 'Lebarkan menu' : 'Ciutkan menu');
+  };
+  syncCollapse();
+  collapse.addEventListener('click', () => {
+    localStorage.setItem('caprinaSidebar', document.documentElement.classList.toggle('sidebar-collapsed') ? 'collapsed' : 'open');
+    syncCollapse();
+  });
   $('#farmSelect').addEventListener('change', (e) => {
     auth.setActiveFarm(e.target.value);
     dispatchEvent(new CustomEvent('caprina:farmchange', { detail: e.target.value }));
