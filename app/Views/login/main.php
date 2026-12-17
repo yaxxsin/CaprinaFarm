@@ -7,9 +7,7 @@
     <div class="login-wrap">
         <div class="card login-card">
             <div class="brand">
-                <div class="brand-mark" aria-label="Caprina logo">
-                    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.5" fill="currentColor"/><circle cx="16" cy="8" r="2.5" fill="#6fc49a"/><circle cx="24" cy="8" r="2.5" fill="currentColor"/><circle cx="8" cy="16" r="2.5" fill="#6fc49a"/><circle cx="16" cy="16" r="2.5" fill="currentColor"/><circle cx="24" cy="16" r="2.5" fill="#6fc49a"/><circle cx="8" cy="24" r="2.5" fill="currentColor"/><circle cx="16" cy="24" r="2.5" fill="#6fc49a"/><circle cx="24" cy="24" r="2.5" fill="currentColor"/></svg>
-                </div>
+                <img class="brand-mark" src="<?= asset('images/logo-96.png') ?>" alt="Logo Caprina" width="45" height="45">
                 <div><div class="brand-name">Caprina</div><div class="brand-sub">Smart Goat Farming</div></div>
             </div>
 
