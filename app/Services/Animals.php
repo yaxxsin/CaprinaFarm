@@ -152,6 +152,54 @@ class Animals
      * Ternak ada dan boleh diakses. Detail membedakan 404/403 (pesan "peternakan lain");
      * timeline/scans selalu 403 agar tidak membocorkan id mana yang ada.
      */
+    /**
+     * Koreksi data identitas (prd.md: Owner/Farm Manager). Eartag, kandang, dan status punya alur sendiri (ganti eartag,
+     * pindah kandang, ubah status) agar riwayatnya tercatat; di sini hanya field registrasi. Field yang tidak dikirim tetap.
+     */
+    public function update(array $u, int $id, array $in): array
+    {
+        $this->accessible($u, $id, true);
+        $db  = db_connect();
+        $cur = $db->query('SELECT name, national_tag_no, breed_id, sex, birth_date, birth_date_estimated, category, origin, origin_note, farm_id FROM animals WHERE id = ?', [$id])->getRowArray();
+        $v   = array_intersect_key($in, $cur) + $cur;
+        $txt = static fn ($x) => trim((string) $x) ?: null;
+        $v['name']            = $txt($v['name']);
+        $v['national_tag_no'] = $txt($v['national_tag_no']);
+        $v['origin_note']     = $txt($v['origin_note']);
+
+        if (! $db->query('SELECT 1 FROM breeds WHERE id = ?', [(int) $v['breed_id']])->getRow()) {
+            throw new ApiError(422, 'Pilih ras.');
+        }
+        foreach (['sex' => ['JANTAN', 'BETINA'], 'category' => ['INDUKAN', 'BAKALAN', 'PEMBESARAN', 'PEJANTAN', 'SIAP_JUAL'], 'origin' => ['INTERNAL', 'BELI', 'HIBAH', 'LAINNYA']] as $k => $ok) {
+            if (! in_array($v[$k], $ok, true)) {
+                throw new ApiError(422, 'Data ternak belum lengkap.');
+            }
+        }
+        $day = substr((string) $v['birth_date'], 0, 10);
+        $d   = \DateTime::createFromFormat('!Y-m-d', $day);
+        if (! $d || $d->format('Y-m-d') !== $day || $day > gmdate('Y-m-d')) { // tanpa cek format, 2024-02-30 jadi 1 Maret
+            throw new ApiError(422, 'Tanggal lahir tidak valid atau di masa depan.');
+        }
+        $v['birth_date'] = $day;
+        if ($v['national_tag_no'] && $db->query('SELECT 1 FROM animals WHERE national_tag_no = ? AND id <> ?', [$v['national_tag_no'], $id])->getRow()) {
+            throw new ApiError(422, 'Nomor eartag pemerintah sudah dipakai ternak lain.');
+        }
+        // silsilah: ayah harus jantan, ibu betina (DT-06)
+        if ($v['sex'] !== $cur['sex'] && $db->query('SELECT 1 FROM animals WHERE ' . ($cur['sex'] === 'JANTAN' ? 'sire_id' : 'dam_id') . ' = ? LIMIT 1', [$id])->getRow()) {
+            throw new ApiError(422, 'Kelamin tidak bisa diubah: ternak ini tercatat sebagai ' . ($cur['sex'] === 'JANTAN' ? 'ayah' : 'ibu') . ' ternak lain.');
+        }
+
+        $db->transException(true)->transStart();
+        $db->query('UPDATE animals SET name = ?, national_tag_no = ?, breed_id = ?, sex = ?, birth_date = ?, birth_date_estimated = ?, category = ?, origin = ?, origin_note = ?,
+            updated_at = now(), updated_by = ? WHERE id = ?', [$v['name'], $v['national_tag_no'], (int) $v['breed_id'], $v['sex'], $v['birth_date'],
+            filter_var($v['birth_date_estimated'], FILTER_VALIDATE_BOOL), $v['category'], $v['origin'], $v['origin_note'], $u['id'], $id]);
+        $after = $this->detail($u, $id);
+        Activity::log((int) $u['id'], 'UPDATE', 'ANIMAL', $id, $cur, array_intersect_key($after, $cur), (int) $cur['farm_id']);
+        $db->transComplete();
+
+        return $after;
+    }
+
     public function accessible(array $u, int $id, bool $distinguish): array
     {
         $a = db_connect()->query('SELECT id, farm_id, barn_id, life_status FROM animals WHERE id = ? AND deleted_at IS NULL', [$id])->getRowArray();

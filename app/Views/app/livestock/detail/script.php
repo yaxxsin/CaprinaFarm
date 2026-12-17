@@ -62,8 +62,9 @@ function menuItems() {
     tag: active() && role !== 'VET',
     photo: active(),
     qr: true,
+    edit: ['OWNER', 'FARM_MANAGER'].includes(role),
   };
-  return [['qr', 'QR eartag'], ['move', 'Pindah kandang'], ['status', 'Ubah status'], ['revert', 'Batalkan status'], ['tag', 'Ganti eartag'], ['photo', 'Ganti foto']]
+  return [['qr', 'QR eartag'], ['edit', 'Ubah data'], ['move', 'Pindah kandang'], ['status', 'Ubah status'], ['revert', 'Batalkan status'], ['tag', 'Ganti eartag'], ['photo', 'Ganti foto']]
     .filter(([k]) => can[k]).map(([k, label]) => `<button type="button" role="menuitem" data-menu="${k}">${label}</button>`).join('');
 }
 
@@ -238,6 +239,38 @@ const actions = {
     });
   },
   photo: () => $('#photoInput').click(),
+  // Koreksi data identitas: langsung ke server (bukan antrian), agar bentrok data terlihat saat itu juga.
+  edit() {
+    const opt = (list, cur) => list.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`).join('');
+    const field = (label, html, full = '') => `<div class="form-group${full}"><label for="${html.match(/id="(\w+)"/)[1]}">${label}</label>${html}</div>`;
+    formModal(`Ubah data · ${a.tag_code}`, [
+      field('Nama (opsional)', `<input class="form-control" id="eName" maxlength="60" value="${esc(a.name || '')}">`),
+      field('Ras', `<select class="form-control" id="eBreed" required>${opt(breeds.map((b) => [String(b.id), b.name]), String(a.breed_id))}</select>`),
+      field('Kelamin', `<select class="form-control" id="eSex">${opt([['BETINA', 'Betina'], ['JANTAN', 'Jantan']], a.sex)}</select>`),
+      field('Kategori', `<select class="form-control" id="eCategory">${opt([['INDUKAN', 'Indukan'], ['BAKALAN', 'Bakalan'], ['PEMBESARAN', 'Pembesaran'], ['PEJANTAN', 'Pejantan'], ['SIAP_JUAL', 'Siap jual']], a.category)}</select>`),
+      field('Tanggal lahir', `<input class="form-control" id="eBirth" type="date" max="${today()}" value="${esc(a.birth_date || '')}" required>`),
+      `<div class="form-group check-group"><label><input type="checkbox" id="eEstimated"${a.birth_date_estimated ? ' checked' : ''}> Tanggal lahir perkiraan</label></div>`,
+      field('Asal ternak', `<select class="form-control" id="eOrigin">${opt([['INTERNAL', 'Lahir di peternakan'], ['BELI', 'Beli'], ['HIBAH', 'Hibah'], ['LAINNYA', 'Lainnya']], a.origin)}</select>`),
+      field('Keterangan asal', `<input class="form-control" id="eOriginNote" maxlength="120" value="${esc(a.origin_note || '')}">`),
+      field('No. eartag pemerintah (opsional)', `<input class="form-control" id="eNational" maxlength="40" value="${esc(a.national_tag_no || '')}">`, ' full'),
+    ].join(''), 'Simpan', async () => {
+      if (!$('#eBirth').value) return formErr('Isi tanggal lahir.');
+      if ($('#eBirth').value > today()) return formErr('Tanggal lahir tidak boleh di masa depan.');
+      try {
+        a = (await api('PATCH', `/animals/${a.id}`, {
+          name: $('#eName').value, breed_id: Number($('#eBreed').value), sex: $('#eSex').value, category: $('#eCategory').value,
+          birth_date: $('#eBirth').value, birth_date_estimated: $('#eEstimated').checked, origin: $('#eOrigin').value,
+          origin_note: $('#eOriginNote').value, national_tag_no: $('#eNational').value,
+        })).data;
+      } catch (e) {
+        return formErr(e.code === 0 ? 'Ubah data butuh sinyal. Coba lagi saat online.' : e.message);
+      }
+      await db.put('animals', a);
+      closeModal();
+      render();
+      toast('Data ternak diperbarui.');
+    });
+  },
 };
 
 const quick = {

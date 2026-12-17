@@ -27,6 +27,11 @@ class AnimalsController extends ApiController
         return $this->run(static fn () => (new Animals())->detail(Auth::user(), $id));
     }
 
+    public function update(int $id): ResponseInterface
+    {
+        return $this->run(fn () => (new Animals())->update(Auth::requireRole('OWNER', 'FARM_MANAGER'), $id, $this->body()), 'Data ternak diperbarui.');
+    }
+
     public function timeline(int $id): ResponseInterface
     {
         return $this->run(fn () => (new Animals())->timeline(Auth::user(), $id, $this->request->getGet('type')));

@@ -43,6 +43,7 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1'], static funct
         $routes->get('master/(farms|barns|breeds|vaccine-types|feed-types)', 'AnimalsController::master/$1');
         $routes->get('animals', 'AnimalsController::index');
         $routes->get('animals/(:num)', 'AnimalsController::show/$1');
+        $routes->patch('animals/(:num)', 'AnimalsController::update/$1');
         $routes->get('animals/(:num)/timeline', 'AnimalsController::timeline/$1');
         $routes->get('animals/(:num)/scans', 'AnimalsController::scans/$1');
         $routes->post('animals/(:num)/photos', 'PhotosController::create/$1');
