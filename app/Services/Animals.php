@@ -160,11 +160,10 @@ class Animals
     {
         $this->accessible($u, $id, true);
         $db  = db_connect();
-        $cur = $db->query('SELECT name, national_tag_no, breed_id, sex, birth_date, birth_date_estimated, category, origin, origin_note, farm_id FROM animals WHERE id = ?', [$id])->getRowArray();
+        $cur = $db->query('SELECT name, breed_id, sex, birth_date, birth_date_estimated, category, origin, origin_note, farm_id FROM animals WHERE id = ?', [$id])->getRowArray();
         $v   = array_intersect_key($in, $cur) + $cur;
         $txt = static fn ($x) => trim((string) $x) ?: null;
         $v['name']            = $txt($v['name']);
-        $v['national_tag_no'] = $txt($v['national_tag_no']);
         $v['origin_note']     = $txt($v['origin_note']);
 
         if (! $db->query('SELECT 1 FROM breeds WHERE id = ?', [(int) $v['breed_id']])->getRow()) {
@@ -181,17 +180,14 @@ class Animals
             throw new ApiError(422, 'Tanggal lahir tidak valid atau di masa depan.');
         }
         $v['birth_date'] = $day;
-        if ($v['national_tag_no'] && $db->query('SELECT 1 FROM animals WHERE national_tag_no = ? AND id <> ?', [$v['national_tag_no'], $id])->getRow()) {
-            throw new ApiError(422, 'Nomor eartag pemerintah sudah dipakai ternak lain.');
-        }
         // silsilah: ayah harus jantan, ibu betina (DT-06)
         if ($v['sex'] !== $cur['sex'] && $db->query('SELECT 1 FROM animals WHERE ' . ($cur['sex'] === 'JANTAN' ? 'sire_id' : 'dam_id') . ' = ? LIMIT 1', [$id])->getRow()) {
             throw new ApiError(422, 'Kelamin tidak bisa diubah: ternak ini tercatat sebagai ' . ($cur['sex'] === 'JANTAN' ? 'ayah' : 'ibu') . ' ternak lain.');
         }
 
         $db->transException(true)->transStart();
-        $db->query('UPDATE animals SET name = ?, national_tag_no = ?, breed_id = ?, sex = ?, birth_date = ?, birth_date_estimated = ?, category = ?, origin = ?, origin_note = ?,
-            updated_at = now(), updated_by = ? WHERE id = ?', [$v['name'], $v['national_tag_no'], (int) $v['breed_id'], $v['sex'], $v['birth_date'],
+        $db->query('UPDATE animals SET name = ?, breed_id = ?, sex = ?, birth_date = ?, birth_date_estimated = ?, category = ?, origin = ?, origin_note = ?,
+            updated_at = now(), updated_by = ? WHERE id = ?', [$v['name'], (int) $v['breed_id'], $v['sex'], $v['birth_date'],
             filter_var($v['birth_date_estimated'], FILTER_VALIDATE_BOOL), $v['category'], $v['origin'], $v['origin_note'], $u['id'], $id]);
         $after = $this->detail($u, $id);
         Activity::log((int) $u['id'], 'UPDATE', 'ANIMAL', $id, $cur, array_intersect_key($after, $cur), (int) $cur['farm_id']);

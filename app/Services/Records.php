@@ -41,15 +41,11 @@ class Records
                 $this->reject('Data ternak belum lengkap.');
             }
         }
-        $national = trim((string) ($p['national_tag_no'] ?? '')) ?: null;
-        if ($national && $this->db->query('SELECT 1 FROM animals WHERE national_tag_no = ?', [$national])->getRow()) {
-            $this->reject('Nomor eartag pemerintah sudah dipakai ternak lain.');
-        }
         [$at, $day] = $this->at($p['registered_at'] ?? null, 'Tanggal registrasi tidak boleh di masa depan.');
 
-        $id = (int) $this->db->query('INSERT INTO animals (client_ref_id, tag_code, national_tag_no, name, breed_id, sex, birth_date, birth_date_estimated, category,
-                farm_id, barn_id, origin, origin_note, last_weight_kg, last_weighed_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id', [
-            $this->crid, $tag, $national, trim((string) ($p['name'] ?? '')) ?: null, (int) $p['breed_id'], $p['sex'], $this->day($p['birth_date']), ! empty($p['birth_date_estimated']),
+        $id = (int) $this->db->query('INSERT INTO animals (client_ref_id, tag_code, name, breed_id, sex, birth_date, birth_date_estimated, category,
+                farm_id, barn_id, origin, origin_note, last_weight_kg, last_weighed_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id', [
+            $this->crid, $tag, trim((string) ($p['name'] ?? '')) ?: null, (int) $p['breed_id'], $p['sex'], $this->day($p['birth_date']), ! empty($p['birth_date_estimated']),
             $p['category'], (int) $barn->farm_id, (int) $barn->id, $p['origin'], trim((string) ($p['origin_note'] ?? '')) ?: null, $kg, $day, $this->u['id'],
         ])->getRow()->id;
         $this->db->query('INSERT INTO animal_tags (animal_id, tag_code, installed_at, created_by) VALUES (?, ?, ?, ?)', [$id, $tag, $at, $this->u['id']]);

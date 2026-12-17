@@ -25,7 +25,6 @@
             <div class="form-group"><label for="barn">Kandang</label><select class="form-control" id="barn" required></select><div class="field-note" id="barnNote"></div></div>
             <div class="form-group"><label for="origin">Asal ternak</label><select class="form-control" id="origin"><option value="INTERNAL">Lahir di peternakan</option><option value="BELI">Beli</option><option value="HIBAH">Hibah</option><option value="LAINNYA">Lainnya</option></select></div>
             <div class="form-group hidden" id="originNoteGroup"><label for="originNote">Keterangan asal</label><input class="form-control" id="originNote" maxlength="120" placeholder="Mis. dibeli dari pasar hewan …"></div>
-            <div class="form-group"><label for="nationalTag">No. eartag pemerintah (opsional)</label><input class="form-control" id="nationalTag" maxlength="40"></div>
         </div>
     </form>
 

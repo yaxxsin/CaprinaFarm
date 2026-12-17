@@ -38,7 +38,7 @@ final class AnimalsUpdateTest extends CIUnitTestCase
     {
         $owner = (new Auth())->row(1);
         $id    = $this->animalIn(1);
-        $a     = (new Animals())->update($owner, $id, ['name' => '  Melati ', 'category' => 'SIAP_JUAL', 'birth_date' => '2024-01-15', 'birth_date_estimated' => true, 'national_tag_no' => 'NAS-001']);
+        $a     = (new Animals())->update($owner, $id, ['name' => '  Melati ', 'category' => 'SIAP_JUAL', 'birth_date' => '2024-01-15', 'birth_date_estimated' => true]);
         $this->assertSame('Melati', $a['name']);
         $this->assertSame('SIAP_JUAL', $a['category']);
         $this->assertSame('2024-01-15', $a['birth_date']);
@@ -64,8 +64,6 @@ final class AnimalsUpdateTest extends CIUnitTestCase
         $owner   = (new Auth())->row(1);
         $animals = new Animals();
         $id      = $this->animalIn(1);
-        $animals->update($owner, $this->animalIn(2), ['national_tag_no' => 'NAS-777']);
-        $this->assertSame(422, $this->code(static fn () => $animals->update($owner, $id, ['national_tag_no' => 'NAS-777'])));
         $this->assertSame(422, $this->code(static fn () => $animals->update($owner, $id, ['birth_date' => gmdate('Y-m-d', strtotime('+2 day'))])));
         $this->assertSame(422, $this->code(static fn () => $animals->update($owner, $id, ['birth_date' => '2024-02-30'])));
         $this->assertSame(422, $this->code(static fn () => $animals->update($owner, $id, ['sex' => 'X'])));

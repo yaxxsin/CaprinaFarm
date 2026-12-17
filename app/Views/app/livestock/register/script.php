@@ -77,7 +77,7 @@ function summary() {
     ['ID eartag', tag], ['Bobot awal', `${formatNum(val('weight'), 1)} kg`], ['Nama', val('name') || '—'], ['Ras', breed],
     ['Kelamin', enumLabel(val('sex'))], ['Lahir', `${formatDate(birthDate())}${$('#birthUnknown').checked ? ' (perkiraan)' : ''}`],
     ['Kategori', enumLabel(val('category'))], ['Peternakan', farm], ['Kandang', barn], ['Asal', $('#origin').selectedOptions[0].text],
-    ['No. pemerintah', val('nationalTag') || '—'], ['Foto', photo ? 'Ada' : 'Tidak ada'],
+    ['Foto', photo ? 'Ada' : 'Tidak ada'],
   ];
   $('#summary').innerHTML = rows.map(([k, v]) => `<div class="goat-info-item"><span>${k}</span><strong>${esc(v)}</strong></div>`).join('');
 }
@@ -99,7 +99,7 @@ async function save() {
   const payload = {
     tag_code: tag, initial_weight_kg: Number(val('weight')), name: val('name') || null, breed_id: Number(val('breed')), sex: val('sex'),
     birth_date: birthDate(), birth_date_estimated: $('#birthUnknown').checked, category: val('category'), farm_id: Number(val('farm')),
-    barn_id: Number(val('barn')), origin: val('origin'), origin_note: val('originNote') || null, national_tag_no: val('nationalTag') || null, registered_at: at,
+    barn_id: Number(val('barn')), origin: val('origin'), origin_note: val('originNote') || null, registered_at: at,
   };
   const item = await enqueue({ entity_type: 'ANIMAL', payload, label: `Registrasi ${tag} · ${formatNum(payload.initial_weight_kg, 1)} kg` });
   savedRef = item.client_ref_id;
@@ -151,7 +151,7 @@ $('#btnTestScan').addEventListener('click', async () => {
 
 $('#btnNext').addEventListener('click', () => {
   // Peternakan, kandang, ras, kategori, dan asal dibiarkan: biasanya sama untuk satu rombongan.
-  for (const id of ['weight', 'name', 'sex', 'birthDate', 'ageMonths', 'nationalTag', 'originNote']) $('#' + id).value = '';
+  for (const id of ['weight', 'name', 'sex', 'birthDate', 'ageMonths', 'originNote']) $('#' + id).value = '';
   tag = '';
   photo = null;
   savedRef = null;

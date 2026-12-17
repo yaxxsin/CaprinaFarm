@@ -117,7 +117,7 @@ async function renderTab() {
   if (tab === 'overview') {
     const oldTags = (a.tags || []).filter((t) => t.removed_at).map((t) => `${t.tag_code} (dicabut ${formatDate(t.removed_at)}, ${enumLabel(t.remove_reason).toLowerCase()})`);
     body.innerHTML = `<div class="goat-info-grid">${[
-      info('ID eartag', a.tag_code), info('No. eartag pemerintah', a.national_tag_no), info('Nama', a.name), info('Ras', breeds.find((b) => b.id === a.breed_id)?.name),
+      info('ID eartag', a.tag_code), info('Nama', a.name), info('Ras', breeds.find((b) => b.id === a.breed_id)?.name),
       info('Kelamin', enumLabel(a.sex)), info('Tanggal lahir', `${formatDate(a.birth_date)}${a.birth_date_estimated ? ' (perkiraan)' : ''}`), info('Kategori', enumLabel(a.category)),
       info('Peternakan', farmName(a.farm_id)), info('Kandang', barnName(a.barn_id)), info('Asal', enumLabel(a.origin) + (a.origin_note ? ` · ${a.origin_note}` : '')),
       info('Kesehatan', enumLabel(a.health_status)), info('Eartag lama', oldTags.join('; ') || (a.previous_tags || []).join(', ') || '—'),
@@ -251,8 +251,7 @@ const actions = {
       field('Tanggal lahir', `<input class="form-control" id="eBirth" type="date" max="${today()}" value="${esc(a.birth_date || '')}" required>`),
       `<div class="form-group check-group"><label><input type="checkbox" id="eEstimated"${a.birth_date_estimated ? ' checked' : ''}> Tanggal lahir perkiraan</label></div>`,
       field('Asal ternak', `<select class="form-control" id="eOrigin">${opt([['INTERNAL', 'Lahir di peternakan'], ['BELI', 'Beli'], ['HIBAH', 'Hibah'], ['LAINNYA', 'Lainnya']], a.origin)}</select>`),
-      field('Keterangan asal', `<input class="form-control" id="eOriginNote" maxlength="120" value="${esc(a.origin_note || '')}">`),
-      field('No. eartag pemerintah (opsional)', `<input class="form-control" id="eNational" maxlength="40" value="${esc(a.national_tag_no || '')}">`, ' full'),
+      field('Keterangan asal', `<input class="form-control" id="eOriginNote" maxlength="120" value="${esc(a.origin_note || '')}">`, ' full'),
     ].join(''), 'Simpan', async () => {
       if (!$('#eBirth').value) return formErr('Isi tanggal lahir.');
       if ($('#eBirth').value > today()) return formErr('Tanggal lahir tidak boleh di masa depan.');
@@ -260,7 +259,7 @@ const actions = {
         a = (await api('PATCH', `/animals/${a.id}`, {
           name: $('#eName').value, breed_id: Number($('#eBreed').value), sex: $('#eSex').value, category: $('#eCategory').value,
           birth_date: $('#eBirth').value, birth_date_estimated: $('#eEstimated').checked, origin: $('#eOrigin').value,
-          origin_note: $('#eOriginNote').value, national_tag_no: $('#eNational').value,
+          origin_note: $('#eOriginNote').value,
         })).data;
       } catch (e) {
         return formErr(e.code === 0 ? 'Ubah data butuh sinyal. Coba lagi saat online.' : e.message);
