@@ -3,7 +3,7 @@
 //   Aset sengaja tidak stale-while-revalidate: halaman baru + JS lama dari cache bisa tidak cocok setelah rilis.
 // - /api/: tidak pernah di-cache di sini; data offline ada di IndexedDB (sync.js).
 // Naikkan VERSION setiap rilis agar cache lama dibuang.
-const VERSION = 'caprina-v19';
+const VERSION = 'caprina-v20';
 
 const PAGES = ['login', 'dashboard', 'livestock', 'livestock/detail', 'livestock/register', 'feeding', 'report', 'account', 'account/farms', 'sync-queue'];
 const ASSETS = [
@@ -19,7 +19,8 @@ const ASSETS = [
 const url = (path) => new URL(path, self.registration.scope).href;
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll([...PAGES, ...ASSETS].map(url))).then(() => self.skipWaiting()));
+  // cache: 'reload' = ambil dari server, bukan dari cache browser (Cloudflare menyuruh browser menyimpan aset 4 jam)
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll([...PAGES, ...ASSETS].map((p) => new Request(url(p), { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -39,7 +40,8 @@ async function networkFirst(req, u, isPage) {
   const key = u.origin + u.pathname; // abaikan query: satu kerangka per halaman, satu salinan per aset
   const cache = await caches.open(VERSION);
   try {
-    const res = await Promise.race([fetch(req), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000))]);
+    // aset: tanya server dulu (balasan 304 murah) agar file rilis baru tidak tertahan cache browser; navigasi tidak boleh diberi opsi
+    const res = await Promise.race([fetch(isPage ? req : new Request(req, { cache: 'no-cache' })), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000))]);
     if (res.ok && !res.redirected) cache.put(key, res.clone());
     return res;
   } catch {
