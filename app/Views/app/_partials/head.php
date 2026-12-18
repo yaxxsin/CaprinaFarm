@@ -1,7 +1,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f5f6ef">
-<meta name="description" content="Caprina — Smart Goat Farming">
+<meta name="description" content="Caprina — Smart Sheep Farming">
 <title><?= esc($title ?? 'Caprina') ?> · Caprina</title>
 <link rel="icon" href="<?= base_url('favicon.ico') ?>">
 <link rel="manifest" href="<?= base_url('manifest.webmanifest') ?>">
