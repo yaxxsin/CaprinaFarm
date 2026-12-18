@@ -8,7 +8,7 @@
         <div class="card login-card">
             <div class="brand">
                 <img class="brand-mark" src="<?= asset('images/logo-96.png') ?>" alt="Logo Caprina" width="45" height="45">
-                <div><div class="brand-name">Caprina</div><div class="brand-sub">Smart Goat Farming</div></div>
+                <div><div class="brand-name">Caprina</div><div class="brand-sub">Smart Sheep Farming</div></div>
             </div>
 
             <!-- S01 Login -->
